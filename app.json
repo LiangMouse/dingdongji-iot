@@ -1,7 +1,8 @@
 {
   "expo": {
-    "name": "anti-epidemic-app",
+    "name": "叮咚鸡",
     "slug": "anti-epidemic-app",
+    "scheme": "anti-epidemic-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,7 +22,8 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.hfut.dingdongji"
     },
     "web": {
       "favicon": "./assets/favicon.png"

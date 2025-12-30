@@ -39,7 +39,7 @@ const FEATURE_CARDS = [
     description: '本市疫情分布地图',
     iconBg: '#5FB3B3',
     iconContent: '◉',
-    route: '/epidemic-report', // 暂时复用 TODO
+    route: '/epidemic-map',
   },
 ];
 
