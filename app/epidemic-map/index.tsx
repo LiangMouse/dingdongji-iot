@@ -5,6 +5,7 @@ import { MapView, HeatMap } from 'react-native-amap3d';
 import { Colors } from '../../constants/Colors';
 import { generateMockEpidemicData, getEpidemicStats, XUANCHENG_DISTRICTS } from './mockEpidemicData';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AMapSdk } from 'react-native-amap3d';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -16,6 +17,10 @@ const XUANCHENG_CENTER = {
   longitude: 118.7589,
 };
 
+import Constants from 'expo-constants';
+
+// ... (imports)
+
 export default function EpidemicMapScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -26,31 +31,15 @@ export default function EpidemicMapScreen() {
 
   const stats = useMemo(() => getEpidemicStats(points), [points]);
 
+  const isExpoGo = Constants.appOwnership === 'expo';
+
   const handleRefresh = () => {
     setPoints(generateMockEpidemicData());
     setUpdateTime(new Date().toLocaleString());
   };
 
   if (Platform.OS === 'web') {
-    return (
-      <View style={styles.container}>
-        <View style={[styles.header, { paddingTop: insets.top }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Text style={styles.backText}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>宣城疫情分布热力图</Text>
-          <View style={styles.refreshButton} />
-        </View>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-          <Text style={{ fontSize: 16, marginBottom: 10, color: Colors.textPrimary }}>
-            高德地图 SDK 不支持 Web 端预览
-          </Text>
-          <Text style={{ fontSize: 14, color: Colors.textSecondary, textAlign: 'center' }}>
-            请使用 Android 模拟器或真机运行，并确保已构建开发客户端 (Development Build)
-          </Text>
-        </View>
-      </View>
-    );
+    // ... (web check code)
   }
 
   return (
@@ -67,21 +56,30 @@ export default function EpidemicMapScreen() {
       </View>
 
       {/* 地图区域 */}
-      <MapView
-        style={styles.map}
-        initialCameraPosition={{
-          target: XUANCHENG_CENTER,
-          zoom: 10,
-        }}
-      >
-        {showHeatMap && (
-          <HeatMap
-            data={points}
-            radius={30}
-            opacity={0.8}
-          />
-        )}
-      </MapView>
+      {isExpoGo ? (
+        <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#e1e4e8' }]}>
+          <Text style={{ fontSize: 16, color: Colors.textSecondary, marginBottom: 8 }}>⚠️ 无法在 Expo Go 中预览原生地图</Text>
+          <Text style={{ fontSize: 12, color: Colors.textTertiary }}>请构建 Development Build 或使用真实设备</Text>
+        </View>
+      ) : (
+        <MapView
+          style={styles.map}
+          initialCameraPosition={{
+            target: XUANCHENG_CENTER,
+            zoom: 10,
+          }}
+        >
+          {showHeatMap && (
+            <HeatMap
+              data={points}
+              radius={300}
+              opacity={0.2}
+            />
+          )}
+        </MapView>
+      )}
+
+      {/* 疫情统计卡片 */}
 
       {/* 疫情统计卡片 */}
       <View style={[styles.statsContainer, { bottom: insets.bottom + 20 }]}>
