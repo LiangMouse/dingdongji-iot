@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MapView, HeatMap } from 'react-native-amap3d';
+import { WebView } from 'react-native-webview';
+import { HTML_TEMPLATE } from './webview_template';
 import { Colors } from '../../constants/Colors';
 import { generateMockEpidemicData, getEpidemicStats, XUANCHENG_DISTRICTS } from './mockEpidemicData';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,28 +57,45 @@ export default function EpidemicMapScreen() {
       </View>
 
       {/* 地图区域 */}
-      {isExpoGo ? (
-        <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#e1e4e8' }]}>
-          <Text style={{ fontSize: 16, color: Colors.textSecondary, marginBottom: 8 }}>⚠️ 无法在 Expo Go 中预览原生地图</Text>
-          <Text style={{ fontSize: 12, color: Colors.textTertiary }}>请构建 Development Build 或使用真实设备</Text>
-        </View>
-      ) : (
-        <MapView
-          style={styles.map}
-          initialCameraPosition={{
-            target: XUANCHENG_CENTER,
-            zoom: 10,
-          }}
-        >
-          {showHeatMap && (
-            <HeatMap
-              data={points}
-              radius={300}
-              opacity={0.2}
-            />
-          )}
-        </MapView>
-      )}
+      <WebView
+        style={styles.map}
+        originWhitelist={['*']}
+        source={{
+          html: HTML_TEMPLATE.replace(
+            process.env.EXPO_PUBLIC_AMAP_KEY || '',
+            process.env.EXPO_PUBLIC_AMAP_KEY_B || '',
+          ),
+        }}
+        onMessage={(event) => {
+          // Handle messages from WebView if needed (e.g. LOADED)
+          try {
+            const data = JSON.parse(event.nativeEvent.data);
+            if (data.type === 'LOADED') {
+              // Initial data load
+              // console.log('WebView Loaded');
+            }
+          } catch (e) {
+            // ignore
+          }
+        }}
+        injectedJavaScript={`
+          // Inject data mechanism. In real-world, we might use postMessage
+          // But here we can also just use a global variable or listen for messages
+          true;
+        `}
+        ref={(webview) => {
+          if (webview && points) {
+            // Post message to update data whenever points change
+            // We need to wait for load, but repeated calls are safe if handled in JS
+            setTimeout(() => {
+              webview.postMessage(JSON.stringify({
+                type: 'UPDATE_DATA',
+                payload: points
+              }));
+            }, 1000); // Simple delay to ensure load, can be optimized with onLoadEnd
+          }
+        }}
+      />
 
       {/* 疫情统计卡片 */}
 

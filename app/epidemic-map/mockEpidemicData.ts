@@ -41,7 +41,7 @@ export const generateMockEpidemicData = (): EpidemicDataPoint[] => {
       points.push({
         latitude: district.center.latitude + latOffset,
         longitude: district.center.longitude + lngOffset,
-        intensity: Math.random() * 0.7 + 0.3, // 0.3 - 1.0
+        intensity: 1,
         type,
       });
     }
